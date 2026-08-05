@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz de Responsabilidades</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        h1 {
+            color: #1a237e;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .menu-btn {
+            background: #1a237e;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            touch-action: manipulation;
+            min-height: 80px;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .menu-btn:active {
+            transform: scale(0.98);
+        }
+
+        .menu-btn.secondary {
+            background: #e8eaf6;
+            color: #1a237e;
+        }
+
+        .menu-btn.success {
+            background: #2e7d32;
+        }
+
+        .detail-view {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-top: 20px;
+            display: none;
+        }
+
+        .detail-view.active {
+            display: block;
+        }
+
+        .view-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .view-tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background: #e8eaf6;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+        }
+
+        .view-tab.active {
+            background: #1a237e;
+            color: white;
+        }
+
+        .view-tab:active {
+            transform: scale(0.98);
+        }
+
+        .filter-section {
+            margin: 20px 0;
+        }
+
+        .filter-section select {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .filter-section select:focus {
+            outline: none;
+            border-color: #1a237e;
+        }
+
+        .results-list {
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #1a237e;
+            font-size: 15px;
+        }
+
+        .result-item .tag {
+            display: inline-block;
+            background: #1a237e;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .back-btn {
+            background: #757575;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            touch-action: manipulation;
+        }
+
+        .back-btn:active {
+            transform: scale(0.98);
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        footer {
+            background: #1a237e;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1a237e;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .menu-btn {
+                font-size: 16px;
+                padding: 16px;
+                min-height: 70px;
+            }
+
+            .view-tab {
+                font-size: 14px;
+                padding: 10px;
+                min-width: 80px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            .detail-view {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Matriz de Responsabilidades</h1>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            Carregando dados...
+        </div>
+
+        <div id="error" class="error-message" style="display: none;">
+            ⚠️ Dados indisponíveis no momento. Tente novamente mais tarde.
+        </div>
+
+        <div id="mainMenu">
+            <div class="menu-grid">
+                <button class="menu-btn" onclick="loadTable('responsaveis')">👥 Responsáveis</button>
+                <button class="menu-btn secondary" onclick="loadTable('solicitantes')">📝 Solicitantes</button>
+                <button class="menu-btn success" onclick="loadTable('supervisores')">👷 Supervisores</button>
+            </div>
+        </div>
+
+        <div id="detailView" class="detail-view">
+            <button class="back-btn" onclick="goBack()">← Voltar</button>
+            <h2 id="tableTitle"></h2>
+            
+            <div class="view-tabs">
+                <button class="view-tab active" onclick="switchView('area')">📊 Ver por Área</button>
+                <button class="view-tab" onclick="switchView('pessoa')">👤 Ver por Pessoa</button>
+            </div>
+
+            <div id="areaView" class="filter-section">
+                <label for="areaSelect" style="font-weight: 500; display: block; margin-bottom: 8px;">Selecione uma Área:</label>
+                <select id="areaSelect" onchange="filterByArea()">
+                    <option value="">Selecione uma área...</option>
+                </select>
+                <div id="areaResults" class="results-list"></div>
+            </div>
+
+            <div id="pessoaView" class="filter-section" style="display: none;">
+                <label for="pessoaSelect" style="font-weight: 500; display: block; margin-bottom: 8px;">Selecione uma Pessoa:</label>
+                <select id="pessoaSelect" onchange="filterByPessoa()">
+                    <option value="">Selecione uma pessoa...</option>
+                </select>
+                <div id="pessoaResults" class="results-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        🕐 Última atualização: <span id="updateTime">Carregando...</span>
+    </footer>
+
+    <script>
+        let currentData = null;
+        let currentTable = '';
+        let currentView = 'area';
+
+        // Normaliza string (remove acentos, case insensitive)
+        function normalizeString(str) {
+            return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        }
+
+        // Carrega dados do JSON
+        async function loadData() {
+            try {
+                const timestamp = new Date().getTime();
+                const response = await fetch(`dados.json?t=${timestamp}`, {
+                    headers: {
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0'
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Falha ao carregar dados');
+                
+                const data = await response.json();
+                
+                if (!data || !data.responsaveis || !data.solicitantes || !data.supervisores) {
+                    throw new Error('Estrutura de dados inválida');
+                }
+                
+                currentData = data;
+                
+                // Atualiza rodapé
+                const updateTime = document.getElementById('updateTime');
+                if (data.ultima_atualizacao) {
+                    const date = new Date(data.ultima_atualizacao);
+                    updateTime.textContent = date.toLocaleString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                } else {
+                    updateTime.textContent = 'Data não disponível';
+                }
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'none';
+                document.getElementById('mainMenu').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('updateTime').textContent = 'Data não disponível';
+            }
+        }
+
+        // Carrega tabela específica
+        function loadTable(table) {
+            if (!currentData) {
+                alert('Dados não carregados ainda. Tente novamente.');
+                return;
+            }
+            
+            currentTable = table;
+            const dataMap = {
+                'responsaveis': { data: currentData.responsaveis, title: 'Responsáveis por Área' },
+                'solicitantes': { data: currentData.solicitantes, title: 'Solicitantes' },
+                'supervisores': { data: currentData.supervisores, title: 'Supervisores de Espaços' }
+            };
+            
+            const config = dataMap[table];
+            document.getElementById('tableTitle').textContent = config.title;
+            
+            // Popula os dropdowns
+            populateDropdowns(config.data);
+            
+            // Mostra a view de detalhes
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('detailView').classList.add('active');
+            
+            // Reseta para view por área
+            switchView('area');
+        }
+
+        // Popula dropdowns com dados
+        function populateDropdowns(data) {
+            // Pega todas as áreas únicas
+            const allAreas = new Set();
+            const allNames = [];
+            
+            data.forEach(item => {
+                allNames.push(item.nome);
+                item.areas.forEach(area => allAreas.add(area));
+            });
+            
+            allNames.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+            const sortedAreas = Array.from(allAreas).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+            
+            // Popula select de áreas
+            const areaSelect = document.getElementById('areaSelect');
+            areaSelect.innerHTML = '<option value="">Selecione uma área...</option>';
+            sortedAreas.forEach(area => {
+                const option = document.createElement('option');
+                option.value = area;
+                option.textContent = area;
+                areaSelect.appendChild(option);
+            });
+            
+            // Popula select de pessoas
+            const pessoaSelect = document.getElementById('pessoaSelect');
+            pessoaSelect.innerHTML = '<option value="">Selecione uma pessoa...</option>';
+            allNames.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                pessoaSelect.appendChild(option);
+            });
+            
+            // Limpa resultados
+            document.getElementById('areaResults').innerHTML = '';
+            document.getElementById('pessoaResults').innerHTML = '';
+        }
+
+        // Alterna entre view por área e por pessoa
+        function switchView(view) {
+            currentView = view;
+            
+            // Atualiza abas
+            document.querySelectorAll('.view-tab').forEach(tab => tab.classList.remove('active'));
+            if (view === 'area') {
+                document.querySelector('.view-tab:first-child').classList.add('active');
+                document.getElementById('areaView').style.display = 'block';
+                document.getElementById('pessoaView').style.display = 'none';
+            } else {
+                document.querySelector('.view-tab:last-child').classList.add('active');
+                document.getElementById('areaView').style.display = 'none';
+                document.getElementById('pessoaView').style.display = 'block';
+            }
+        }
+
+        // Filtra por área
+        function filterByArea() {
+            const area = document.getElementById('areaSelect').value;
+            const resultsDiv = document.getElementById('areaResults');
+            
+            if (!area) {
+                resultsDiv.innerHTML = '<p style="color: #666;">Selecione uma área para ver as pessoas responsáveis.</p>';
+                return;
+            }
+            
+            const data = getCurrentData();
+            const people = data.filter(item => 
+                item.areas.some(a => normalizeString(a) === normalizeString(area))
+            );
+            
+            if (people.length === 0) {
+                resultsDiv.innerHTML = `<p style="color: #666;">Nenhuma pessoa encontrada para a área "${area}".</p>`;
+                return;
+            }
+            
+            resultsDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 12px;">${people.length} pessoa(s) na área "${area}":</p>`;
+            people.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+            people.forEach(person => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.innerHTML = `${person.nome} <span class="tag">${person.areas.length} áreas</span>`;
+                resultsDiv.appendChild(div);
+            });
+        }
+
+        // Filtra por pessoa
+        function filterByPessoa() {
+            const nome = document.getElementById('pessoaSelect').value;
+            const resultsDiv = document.getElementById('pessoaResults');
+            
+            if (!nome) {
+                resultsDiv.innerHTML = '<p style="color: #666;">Selecione uma pessoa para ver suas áreas.</p>';
+                return;
+            }
+            
+            const data = getCurrentData();
+            const person = data.find(item => normalizeString(item.nome) === normalizeString(nome));
+            
+            if (!person) {
+                resultsDiv.innerHTML = `<p style="color: #666;">Pessoa "${nome}" não encontrada.</p>`;
+                return;
+            }
+            
+            if (person.areas.length === 0) {
+                resultsDiv.innerHTML = `<p style="color: #666;">${person.nome} não possui áreas atribuídas.</p>`;
+                return;
+            }
+            
+            resultsDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 12px;">Áreas de ${person.nome}:</p>`;
+            person.areas.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+            person.areas.forEach(area => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.textContent = area;
+                resultsDiv.appendChild(div);
+            });
+        }
+
+        // Pega dados atuais baseado na tabela selecionada
+        function getCurrentData() {
+            const dataMap = {
+                'responsaveis': currentData.responsaveis,
+                'solicitantes': currentData.solicitantes,
+                'supervisores': currentData.supervisores
+            };
+            return dataMap[currentTable] || [];
+        }
+
+        // Volta ao menu principal
+        function goBack() {
+            document.getElementById('detailView').classList.remove('active');
+            document.getElementById('mainMenu').style.display = 'block';
+            document.getElementById('areaResults').innerHTML = '';
+            document.getElementById('pessoaResults').innerHTML = '';
+            document.getElementById('areaSelect').value = '';
+            document.getElementById('pessoaSelect').value = '';
+        }
+
+        // Inicializa
+        loadData();
+
+        // Auto-refresh a cada 5 minutos
+        setInterval(loadData, 300000);
+    </script>
+</body>
+</html>
